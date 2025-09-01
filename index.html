@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biological Time Machine</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b0c10;
+            color: #d8d8d8;
+            transition: background-color 0.5s ease;
+        }
+        .container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+        }
+        .time-machine {
+            background: #1f2937;
+            border-radius: 2rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            padding: 3rem;
+            width: 100%;
+            max-width: 600px;
+            position: relative;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .time-machine.shake {
+            animation: shake 0.2s infinite;
+        }
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(3px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            70% { transform: translate(3px, 1px) rotate(-1deg); }
+            80% { transform: translate(-1px, -1px) rotate(1deg); }
+            90% { transform: translate(1px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+        .digital-display {
+            background-color: #111827;
+            color: #38a169;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 0.5rem 1.5rem;
+            border-radius: 0.5rem;
+            font-size: 2rem;
+            font-weight: bold;
+            letter-spacing: 0.2rem;
+            margin-bottom: 2rem;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+            transition: all 0.5s ease;
+        }
+        .go-button, .stop-button, .explore-button {
+            transition: all 0.3s ease;
+        }
+        .go-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(99, 102, 241, 0.4);
+        }
+        .go-button:active {
+            transform: translateY(0);
+            box-shadow: none;
+        }
+        .stop-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(248, 113, 113, 0.4);
+        }
+        .stop-button:active {
+            transform: translateY(0);
+            box-shadow: none;
+        }
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+        }
+        .modal-content {
+            background: #1f2937;
+            color: #d8d8d8;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+        }
+        .timeline-modal-content {
+            max-width: 900px;
+            overflow-y: auto;
+            max-height: 90vh;
+        }
+        .timeline-container {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .timeline-container::after {
+            content: '';
+            position: absolute;
+            width: 6px;
+            background-color: #38a169;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            margin-left: -3px;
+        }
+        .timeline-item {
+            padding: 10px 40px;
+            position: relative;
+            background-color: inherit;
+            width: 50%;
+        }
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            right: -13px;
+            background-color: #1f2937;
+            border: 4px solid #38a169;
+            top: 15px;
+            border-radius: 50%;
+            z-index: 1;
+        }
+        .left {
+            left: 0;
+        }
+        .right {
+            left: 50%;
+        }
+        .left::before {
+            content: " ";
+            height: 0;
+            position: absolute;
+            top: 22px;
+            width: 0;
+            z-index: 1;
+            right: 30px;
+            border: medium solid #1f2937;
+            border-width: 10px 0 10px 10px;
+            border-color: transparent transparent transparent #1f2937;
+        }
+        .right::before {
+            content: " ";
+            height: 0;
+            position: absolute;
+            top: 22px;
+            width: 0;
+            z-index: 1;
+            left: 30px;
+            border: medium solid #1f2937;
+            border-width: 10px 10px 10px 0;
+            border-color: transparent #1f2937 transparent transparent;
+        }
+        .right::after {
+            left: -13px;
+        }
+        .timeline-content {
+            padding: 20px 30px;
+            position: relative;
+            border-radius: 6px;
+            transition: background-color 0.5s ease;
+        }
+        @media screen and (max-width: 600px) {
+            .timeline-container::after {
+                left: 31px;
+            }
+            .timeline-item {
+                width: 100%;
+                padding-left: 70px;
+                padding-right: 25px;
+            }
+            .timeline-item::before {
+                left: 60px;
+                border-width: 10px 10px 10px 0;
+                border-color: transparent #1f2937 transparent transparent;
+            }
+            .left::after, .right::after {
+                left: 18px;
+            }
+            .right {
+                left: 0%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app" class="container">
+        <!-- Main Time Machine Interface -->
+        <div class="time-machine">
+            <h1 class="text-4xl font-bold mb-2">Biological Time Machine</h1>
+            <p class="text-gray-400 mb-6">Press 'GO' to travel to a random biological event!</p>
+            
+            <!-- Digital Display -->
+            <div id="yearDisplay" class="digital-display mb-8">
+                2025
+            </div>
+
+            <!-- Control Buttons -->
+            <div class="flex justify-center space-x-4">
+                <button id="goButton" class="go-button bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition duration-300">
+                    GO
+                </button>
+                <button id="stopButton" class="stop-button bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 px-8 rounded-full shadow-lg transition duration-300" disabled>
+                    STOP
+                </button>
+            </div>
+            
+            <!-- New Explore button -->
+            <button id="exploreButton" class="explore-button mt-4 bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-6 rounded-full shadow-lg transition duration-300 hidden">
+                Explore
+            </button>
+        </div>
+
+        <!-- Postcards Section -->
+        <div id="postcardsSection" class="mt-8 bg-gray-800 p-6 rounded-2xl shadow-lg w-full max-w-6xl">
+            <div class="flex flex-col sm:flex-row justify-between items-center mb-4 space-y-4 sm:space-y-0">
+                <h2 class="text-3xl font-bold">Discoveries of Life</h2>
+                <div class="flex items-center space-x-4">
+                    <div id="discoveryInfo" class="flex items-center space-x-4">
+                        <span id="levelDisplay" class="text-lg font-semibold text-blue-400">Level: One</span>
+                        <button id="discoveriesButton" class="go-button bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-full shadow-lg transition duration-300">
+                            Discoveries
+                        </button>
+                    </div>
+                    <button id="resetButton" class="go-button bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 rounded-full transition duration-300">
+                        Reset
+                    </button>
+                    <!-- New Timeline button -->
+                    <button id="timelineButton" class="go-button bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-full shadow-lg transition duration-300 hidden">
+                        Timeline
+                    </button>
+                </div>
+            </div>
+            <div id="postcardsContainer" class="flex flex-wrap gap-4 justify-center">
+                <p id="noPostcards" class="text-gray-400 italic">No journeys yet. Press 'GO' to collect your first discovery!</p>
+            </div>
+        </div>
+
+        <!-- Modal for Event Details -->
+        <div id="modal" class="modal hidden">
+            <div class="modal-content">
+                <h3 id="modalTitle" class="text-2xl font-bold mb-2"></h3>
+                <p id="modalEvent" class="text-lg text-gray-200 mb-4"></p>
+                <p id="modalWho" class="text-sm text-gray-400 mb-1"></p>
+                <p id="modalWhen" class="text-sm text-gray-400"></p>
+                <p id="modalWhere" class="text-sm text-gray-400"></p>
+                <p id="modalTheme" class="text-sm text-gray-400 mt-2 font-bold"></p>
+                <div class="mt-4 border-t border-gray-600 pt-4">
+                    <button id="moreDetailsBtn" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-full transition duration-300 w-full mb-2">
+                        See More Details
+                    </button>
+                    <div id="additionalDetails" class="hidden text-sm text-gray-300 p-2 rounded-lg bg-gray-700"></div>
+                </div>
+                <div class="flex justify-end mt-4">
+                    <button id="closeModal" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded-full transition duration-300">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Confirmation Modal -->
+        <div id="confirmModal" class="modal hidden">
+            <div class="modal-content text-center">
+                <h3 class="text-2xl font-bold mb-4 text-red-400">Are you sure?</h3>
+                <p class="text-lg mb-6">This will permanently clear all of your collected discoveries.</p>
+                <div class="flex justify-center space-x-4">
+                    <button id="confirmResetButton" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-6 rounded-full transition duration-300">
+                        Yes, Reset
+                    </button>
+                    <button id="cancelResetButton" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-6 rounded-full transition duration-300">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Timeline Modal -->
+        <div id="timelineModal" class="modal hidden">
+            <div class="modal-content timeline-modal-content max-w-4xl w-full">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-2xl font-bold text-green-400">Timeline of Life</h3>
+                    <button id="closeTimeline" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded-full transition duration-300">
+                        Close
+                    </button>
+                </div>
+                <div id="timelineContainer" class="timeline-container">
+                    <!-- Timeline items will be dynamically inserted here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Discoveries Modal -->
+        <div id="discoveriesModal" class="modal hidden">
+            <div class="modal-content">
+                <h3 class="text-2xl font-bold mb-4">Your Discoveries</h3>
+                <p id="totalDiscoveries" class="text-lg mb-4"></p>
+                <div id="themeCounters" class="space-y-2"></div>
+                <div class="flex justify-end mt-4">
+                    <button id="closeDiscoveries" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded-full transition duration-300">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const themes = {
+            'Medicine & Anatomy': { name: 'Medicine & Anatomy', color: 'bg-red-800' },
+            'Evolution & Paleontology': { name: 'Evolution & Paleontology', color: 'bg-amber-800' },
+            'Genetics & Genomics': { name: 'Genetics & Genomics', color: 'bg-sky-800' },
+            'Microbiology': { name: 'Microbiology', color: 'bg-emerald-800' },
+            'Cell Biology & Biochemistry': { name: 'Cell Biology & Biochemistry', color: 'bg-violet-800' },
+            'Ecology & Botany': { name: 'Ecology & Botany', color: 'bg-cyan-800' },
+        };
+
+        const events = [
+            { year: -400, title: 'Hippocratic Oath', who: 'Hippocrates', description: 'Credited with defining ethical medical practices and the role of the physician, still influential today.', additionalDetails: 'The Hippocratic Corpus, a collection of around 60 ancient Greek medical texts, is attributed to Hippocrates. The famous oath outlines principles like patient confidentiality and "do no harm."', country: 'Greece', flag: '🇬🇷', theme: 'Medicine & Anatomy' },
+            { year: -350, title: 'Anatomy & Classification', who: 'Aristotle', description: 'Pioneered the study of zoology by dissecting animals and creating one of the earliest systems for classifying living organisms.', additionalDetails: 'Aristotle\'s detailed observations of marine life and other animals laid the groundwork for comparative anatomy and the field of taxonomy.', country: 'Greece', flag: '🇬🇷', theme: 'Medicine & Anatomy' },
+            { year: 1543, title: 'Human Anatomy', who: 'Andreas Vesalius', description: 'Published "De Humani Corporis Fabrica," a groundbreaking work on human anatomy based on direct observation and dissection, challenging previous errors.', additionalDetails: 'Vesalius\'s work was a paradigm shift, replacing the authority of ancient texts with empirical observation. His detailed illustrations revolutionized the study of anatomy.', country: 'Belgium', flag: '🇧🇪', theme: 'Medicine & Anatomy' },
+            { year: 1628, title: 'Circulation of Blood', who: 'William Harvey', description: 'Proposed that blood circulates throughout the body, pumped by the heart, a radical departure from the prevailing beliefs of the time.', additionalDetails: 'Harvey\'s work, "De Motu Cordis," demonstrated that the heart acts as a pump and that the blood flows in a continuous circuit, a fundamental discovery in physiology.', country: 'England', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', theme: 'Medicine & Anatomy' },
+            { year: 1665, title: 'Discovery of the Cell', who: 'Robert Hooke', description: 'Used a microscope to observe a thin slice of cork and named the tiny compartments he saw "cells," a term still used today.', additionalDetails: 'Hooke\'s famous book "Micrographia" contained detailed illustrations and descriptions of his microscopic observations, including the first use of the term "cell" for the basic unit of life.', country: 'England', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', theme: 'Cell Biology & Biochemistry' },
+            { year: 1674, title: 'Microscopic Organisms', who: 'Anton van Leeuwenhoek', description: 'Discovered single-celled organisms, which he called "animalcules," using his own powerful single-lens microscopes.', additionalDetails: 'Van Leeuwenhoek\'s meticulous observations revealed a hidden world of microbes, including bacteria and protozoa, which he found in pond water, plaque, and other materials.', country: 'Netherlands', flag: '🇳🇱', theme: 'Microbiology' },
+            { year: 1735, title: 'Systema Naturae', who: 'Carl Linnaeus', description: 'Developed the modern system of binomial nomenclature, giving every species a two-part name (genus and species).', additionalDetails: 'Linnaeus\'s system brought order to the chaotic naming of organisms, creating a universal language for biologists and laying the foundation for modern taxonomy.', country: 'Sweden', flag: '🇸🇪', theme: 'Ecology & Botany' },
+            { year: 1796, title: 'Smallpox Vaccine', who: 'Edward Jenner', description: 'Created the first successful vaccine, using a less dangerous cowpox virus to protect against the deadly smallpox.', additionalDetails: 'Jenner\'s groundbreaking work in immunology was a major medical breakthrough, leading to the eventual global eradication of smallpox. His method of inoculation paved the way for modern vaccinology.', country: 'England', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', theme: 'Medicine & Anatomy' },
+            { year: 1858, title: 'Theory of Evolution', who: 'Charles Darwin & Alfred Russel Wallace', description: 'Independently proposed the theory of evolution by natural selection, explaining how species adapt and change over time.', additionalDetails: 'Darwin\'s "On the Origin of Species" provided extensive evidence for natural selection, while Wallace arrived at a similar conclusion from his own fieldwork. Their combined work revolutionized biology.', country: 'England', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', theme: 'Evolution & Paleontology' },
+            { year: 1866, title: 'Laws of Inheritance', who: 'Gregor Mendel', description: 'Through experiments with pea plants, he discovered the basic laws of heredity, laying the foundation for genetics.', additionalDetails: 'Mendel\'s work on dominant and recessive traits was largely ignored during his lifetime, but it was rediscovered in the early 20th century and became the cornerstone of modern genetics.', country: 'Austria', flag: '🇦🇹', theme: 'Genetics & Genomics' },
+            { year: 1884, title: 'Germ Theory of Disease', who: 'Louis Pasteur & Robert Koch', description: 'Formulated the germ theory, which states that microorganisms cause many diseases, a fundamental concept in modern medicine.', additionalDetails: 'Pasteur\'s experiments disproved spontaneous generation and established the link between microbes and disease. Koch further developed his postulates to prove specific germs cause specific diseases.', country: 'France & Germany', flag: '🇫🇷🇩🇪', theme: 'Microbiology' },
+            { year: 1902, title: 'Chromosomal Theory of Inheritance', who: 'Walter Sutton & Theodor Boveri', description: 'Proposed that chromosomes carry the genetic material and are the basis of Mendelian inheritance.', additionalDetails: 'This theory unified the fields of cytology and genetics, explaining that genes are located on chromosomes and are inherited through the process of meiosis.', country: 'USA & Germany', flag: '🇺🇸🇩🇪', theme: 'Genetics & Genomics' },
+            { year: 1928, title: 'Discovery of Penicillin', who: 'Alexander Fleming', description: 'Accidentally discovered the antibiotic properties of penicillin when a mold contaminated one of his petri dishes.', additionalDetails: 'Fleming\'s discovery was a landmark in medicine, leading to the development of antibiotics that have saved millions of lives by treating bacterial infections.', country: 'Scotland', flag: '🏴󠁧󠁢󠁳󠁣󠁴󠁿', theme: 'Medicine & Anatomy' },
+            { year: 1952, title: 'First Transgenic Organism', who: 'Herbert Boyer & Stanley Cohen', description: 'Created the first genetically modified organism by inserting a gene into a bacterium, laying the groundwork for genetic engineering.', additionalDetails: 'Boyer and Cohen\'s experiment marked the birth of genetic engineering. They used restriction enzymes to cut and paste DNA, a technique that is now fundamental to molecular biology.', country: 'USA', flag: '🇺🇸', theme: 'Genetics & Genomics' },
+            { year: 1953, title: 'Structure of DNA', who: 'James Watson & Francis Crick', description: 'Discovered the double helix structure of DNA, the molecule that carries genetic instructions, with key contributions from Rosalind Franklin.', additionalDetails: 'The elegant double helix model provided a blueprint for how DNA can store and replicate genetic information, a discovery that launched the field of molecular biology.', country: 'England', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', theme: 'Genetics & Genomics' },
+            { year: 1958, title: 'Central Dogma of Molecular Biology', who: 'Francis Crick', description: 'Articulated the central dogma, stating that genetic information flows from DNA to RNA to protein.', additionalDetails: 'This fundamental principle describes how genes are expressed within a cell. While the dogma has since been refined, it remains a central concept in molecular biology.', country: 'England', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', theme: 'Cell Biology & Biochemistry' },
+            { year: 1961, title: 'Genetic Code', who: 'Marshall Nirenberg & Heinrich Matthaei', description: 'Deciphered the first "codon" of the genetic code, showing that RNA bases code for specific amino acids.', additionalDetails: 'Their experiment was the first step in cracking the entire genetic code, a major milestone that explained how DNA\'s instructions are translated into the proteins that make up living organisms.', country: 'USA', flag: '🇺🇸', theme: 'Genetics & Genomics' },
+            { year: 1977, title: 'DNA Sequencing', who: 'Frederick Sanger', description: 'Developed the "Sanger method" for sequencing DNA, making it possible to read the precise order of nucleotides in a DNA molecule.', additionalDetails: 'Sanger\'s method was a technological breakthrough that revolutionized genetics. It made large-scale genetic studies and the Human Genome Project possible.', country: 'England', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', theme: 'Genetics & Genomics' },
+            { year: 1983, title: 'Polymerase Chain Reaction (PCR)', who: 'Kary Mullis', description: 'Invented PCR, a technique for rapidly making millions of copies of a specific DNA segment, a staple in genetic research.', additionalDetails: 'PCR is a fundamental tool in modern biology and forensics, used for everything from amplifying DNA for sequencing to diagnosing infectious diseases.', country: 'USA', flag: '🇺🇸', theme: 'Cell Biology & Biochemistry' },
+            { year: 1996, title: 'Dolly the Sheep', who: 'Ian Wilmut & Keith Campbell', description: 'Successfully cloned Dolly the sheep from an adult somatic cell, proving that a differentiated cell could be used to create a whole organism.', additionalDetails: 'Dolly\'s birth sparked intense debate about the ethics of cloning and demonstrated the remarkable plasticity of animal cells.', country: 'Scotland', flag: '🏴󠁧󠁢󠁳󠁣󠁴󠁿', theme: 'Genetics & Genomics' },
+            { year: 2003, title: 'Human Genome Project', who: 'International Consortium', description: 'Completed the first draft of the human genome, providing a complete map of the genetic instructions for building a human.', additionalDetails: 'This monumental international effort has led to countless discoveries about human biology, disease, and evolution. It has opened the door for personalized medicine.', country: 'International', flag: '🌐', theme: 'Genetics & Genomics' },
+            { year: 2006, title: 'Induced Pluripotent Stem Cells', who: 'Shinya Yamanaka', description: 'Discovered how to reprogram adult cells to become "pluripotent" stem cells, capable of developing into any cell type.', additionalDetails: 'This breakthrough provides a way to create patient-specific stem cells for research and potential therapies without using embryos, revolutionizing regenerative medicine.', country: 'Japan', flag: '🇯🇵', theme: 'Cell Biology & Biochemistry' },
+            { year: 2012, title: 'CRISPR Gene Editing', who: 'Jennifer Doudna & Emmanuelle Charpentier', description: 'Pioneered CRISPR-Cas9, a revolutionary tool for editing genes with unprecedented precision and ease.', additionalDetails: 'CRISPR allows scientists to make targeted changes to DNA, offering new possibilities for treating genetic diseases, creating new crops, and advancing fundamental research.', country: 'USA & France', flag: '🇺🇸🇫🇷', theme: 'Genetics & Genomics' },
+            { year: 1809, title: 'Lamarckism', who: 'Jean-Baptiste Lamarck', description: 'Proposed a theory of evolution based on the inheritance of acquired characteristics, a forerunner to Darwinian theory.', additionalDetails: 'Lamarck\'s theory, though later disproven, was one of the first to propose a mechanism for evolutionary change and to suggest that species change over time.', country: 'France', flag: '🇫🇷', theme: 'Evolution & Paleontology' },
+            { year: 1864, title: 'Cell Theory', who: 'Matthias Schleiden, Theodor Schwann & Rudolf Virchow', description: 'Formalized the three tenets of cell theory: all organisms are composed of cells, the cell is the basic unit of life, and all cells arise from pre-existing cells.', additionalDetails: 'This unified theory provided a foundation for all of biology, establishing the cell as the fundamental building block of life.', country: 'Germany', flag: '🇩🇪', theme: 'Cell Biology & Biochemistry' },
+            { year: 1879, title: 'Mitosis', who: 'Walther Flemming', description: 'Described the process of mitosis, the division of the cell nucleus into two identical daughter cells.', additionalDetails: 'Flemming\'s detailed drawings and descriptions of chromosomes during cell division provided the first clear understanding of how cells replicate, a critical process for growth and reproduction.', country: 'Germany', flag: '🇩🇪', theme: 'Cell Biology & Biochemistry' },
+            { year: 1884, title: 'Gram Stain', who: 'Hans Christian Gram', description: 'Developed a staining method to differentiate bacteria, a crucial technique for bacterial identification and classification.', additionalDetails: 'The Gram stain divides bacteria into two groups, Gram-positive and Gram-negative, based on their cell wall structure. This is still a standard procedure in microbiology.', country: 'Denmark', flag: '🇩🇰', theme: 'Microbiology' },
+            { year: 1897, title: 'Enzyme', who: 'Eduard Buchner', description: 'Demonstrated that fermentation could occur outside of living cells, proving that enzymes are the agents of biological reactions.', additionalDetails: 'Buchner\'s work shattered the "vitalism" theory that life processes could not be separated from living organisms, paving the way for the field of biochemistry.', country: 'Germany', flag: '🇩🇪', theme: 'Cell Biology & Biochemistry' },
+            { year: 1900, title: 'Blood Types', who: 'Karl Landsteiner', description: 'Identified the main blood groups (A, B, and O), making safe blood transfusions possible.', additionalDetails: 'Landsteiner\'s discovery of human blood groups earned him the Nobel Prize. It was a revolutionary step in transfusion medicine and has saved countless lives.', country: 'Austria', flag: '🇦🇹', theme: 'Medicine & Anatomy' },
+            { year: 1906, title: 'Inheritance of Sex-Linked Traits', who: 'Thomas Hunt Morgan', description: 'Used fruit flies to prove that genes are located on chromosomes, leading to the first gene map.', additionalDetails: 'Morgan\'s experiments on *Drosophila* solidified the Chromosomal Theory of Inheritance and established the fly as a key model organism for genetic research.', country: 'USA', flag: '🇺🇸', theme: 'Genetics & Genomics' },
+            { year: 1928, title: 'Griffith\'s Experiment', who: 'Frederick Griffith', description: 'Discovered bacterial transformation, showing that a "transforming principle" could transfer genetic information between bacteria.', additionalDetails: 'Griffith\'s experiment was a pivotal moment in genetics, suggesting that a molecule could carry genetic information, later identified as DNA.', country: 'England', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', theme: 'Genetics & Genomics' },
+            { year: 1935, title: 'First Virus', who: 'Wendell Stanley', description: 'Isolated and crystallized the tobacco mosaic virus (TMV), demonstrating that viruses are made of proteins and nucleic acids.', additionalDetails: 'Stanley\'s work provided the first clear evidence of the nature of viruses as non-living entities that can replicate, a crucial step in virology.', country: 'USA', flag: '🇺🇸', theme: 'Microbiology' },
+            { year: 1944, title: 'DNA as Genetic Material', who: 'Oswald Avery, Colin MacLeod & Maclyn McCarty', description: 'Provided definitive proof that DNA is the molecule of heredity, not protein, in the famous Avery-MacLeod-McCarty experiment.', additionalDetails: 'Their experiment, a follow-up to Griffith\'s work, showed that the "transforming principle" was DNA, a discovery that was initially met with skepticism but is now considered foundational.', country: 'USA', flag: '🇺🇸', theme: 'Genetics & Genomics' },
+            { year: 1954, title: 'Salk Polio Vaccine', who: 'Jonas Salk', description: 'Developed the first safe and effective inactivated polio vaccine, leading to a dramatic reduction in polio cases worldwide.', additionalDetails: 'The Salk vaccine was a major public health triumph. Its success led to a mass vaccination campaign that virtually eliminated polio in many parts of the world.', country: 'USA', flag: '🇺🇸', theme: 'Medicine & Anatomy' },
+            { year: 1960, title: 'Oral Polio Vaccine', who: 'Albert Sabin', description: 'Developed an oral live-attenuated polio vaccine, which was easier to administer and provided lifelong immunity.', additionalDetails: 'Sabin\'s oral vaccine became the most widely used polio vaccine globally and was instrumental in the near-eradication of the disease.', country: 'USA', flag: '🇺🇸', theme: 'Medicine & Anatomy' },
+            { year: 1974, title: 'Ozone Depletion', who: 'Mario Molina & F. Sherwood Rowland', description: 'Predicted that chlorofluorocarbons (CFCs) were destroying the ozone layer, a key discovery in environmental science.', additionalDetails: 'Their work, which earned them the Nobel Prize, highlighted the link between human activity and environmental degradation, leading to international efforts to ban CFCs.', country: 'Mexico & USA', flag: '🇲🇽🇺🇸', theme: 'Ecology & Botany' },
+            { year: 1985, title: 'HIV Discovery', who: 'Luc Montagnier & Françoise Barré-Sinoussi', description: 'Isolated the retrovirus that causes AIDS (Acquired Immunodeficiency Syndrome), now known as HIV.', additionalDetails: 'Their discovery was a crucial step in understanding the AIDS pandemic and led to the development of diagnostic tests and antiretroviral therapies.', country: 'France', flag: '🇫🇷', theme: 'Microbiology' },
+            { year: 1990, title: 'Gene Therapy', who: 'W. French Anderson', description: 'Conducted the first successful gene therapy trial on a young girl with ADA-SCID, a rare genetic disorder.', additionalDetails: 'This landmark clinical trial proved that it was possible to correct a genetic defect by adding a functional gene to a patient\'s cells, paving the way for future gene therapies.', country: 'USA', flag: '🇺🇸', theme: 'Medicine & Anatomy' },
+            { year: 1995, title: 'First Bacterial Genome', who: 'Craig Venter & Hamilton Smith', description: 'Published the first complete genome sequence of a free-living organism, the bacterium *Haemophilus influenzae*.', additionalDetails: 'This was a major milestone that ushered in the age of genomics, demonstrating the feasibility of sequencing and analyzing entire bacterial genomes.', country: 'USA', flag: '🇺🇸', theme: 'Genetics & Genomics' },
+            { year: 2003, title: 'SARS Virus', who: 'World Health Organization (WHO)', description: 'Identified the SARS coronavirus as the cause of a global outbreak, a key moment in the study of emerging diseases.', additionalDetails: 'The rapid identification of the SARS virus, aided by international collaboration, showcased the power of modern virology and public health surveillance.', country: 'International', flag: '🌐', theme: 'Microbiology' },
+            { year: 2010, title: 'Synthetic Cell', who: 'Craig Venter Institute', description: 'Created the first self-replicating cell with a synthetic genome, a monumental step in synthetic biology.', additionalDetails: 'This "synthetic cell" was created by synthesizing a bacterial genome and transplanting it into a recipient cell, a proof-of-concept that demonstrated the ability to create life from artificial DNA.', country: 'USA', flag: '🇺🇸', theme: 'Cell Biology & Biochemistry' },
+            { year: 2013, title: 'First 3D-Printed Human Organ', who: 'Organovo', description: 'Created the first functional 3D-printed human liver tissue, a step toward bioprinting transplantable organs.', additionalDetails: 'Bioprinting combines tissue engineering with 3D printing to create functional biological structures. This breakthrough offers hope for addressing the organ shortage crisis.', country: 'USA', flag: '🇺🇸', theme: 'Medicine & Anatomy' },
+            { year: 2014, title: 'Fossil of *Homo naledi*', who: 'Lee Berger', description: 'Discovered a new species of early human relative, *Homo naledi*, in a cave system in South Africa.', additionalDetails: 'The discovery of over 1,500 fossil specimens provided a trove of information about human evolution and suggested that the species may have intentionally disposed of its dead.', country: 'South Africa', flag: '🇿🇦', theme: 'Evolution & Paleontology' },
+            { year: 2016, title: 'First Lab-Grown Human Retinal Cells', who: 'University of Wisconsin-Madison', description: 'Scientists successfully grew human retinal cells in a lab from pluripotent stem cells, a step toward treating blindness.', additionalDetails: 'This breakthrough demonstrates the potential of regenerative medicine to treat degenerative eye diseases and restore vision.', country: 'USA', flag: '🇺🇸', theme: 'Medicine & Anatomy' },
+            { year: 2019, title: 'Mapping the Human Brain', who: 'Allen Institute for Brain Science', description: 'Released the most detailed map of the human brain, providing a cellular-level atlas of its many cell types.', additionalDetails: 'The Allen Brain Atlas is a monumental resource for neuroscience, accelerating research into brain function, disease, and development.', country: 'USA', flag: '🇺🇸', theme: 'Cell Biology & Biochemistry' },
+            { year: 2020, title: 'mRNA Vaccines', who: 'Moderna & Pfizer-BioNTech', description: 'Developed highly effective mRNA vaccines for COVID-19 in record time, showcasing a new era of vaccine technology.', additionalDetails: 'The rapid development and rollout of mRNA vaccines, which instruct cells to produce a viral protein to trigger an immune response, was a major medical triumph.', country: 'USA & Germany', flag: '🇺🇸🇩🇪', theme: 'Medicine & Anatomy' },
+            { year: 2021, title: 'Sequencing a 1-Million-Year-Old Mammoth', who: 'David Reich & Eske Willerslev', description: 'Successfully sequenced the oldest DNA ever recovered, from the tooth of a million-year-old mammoth, opening a new window into paleogenomics.', additionalDetails: 'This groundbreaking feat pushed the boundaries of ancient DNA sequencing and provided unprecedented insights into the evolutionary history of megafauna.', country: 'USA & Denmark', flag: '🇺🇸🇩🇰', theme: 'Evolution & Paleontology' },
+            { year: 2022, title: 'Gene Therapy for Sickle Cell', who: 'Vertex & CRISPR Therapeutics', description: 'Received positive results for a CRISPR-based gene therapy for sickle cell disease, offering a potential cure for the genetic disorder.', additionalDetails: 'This therapy, which uses CRISPR to correct a genetic mutation, represents a major advance in using gene editing to treat inherited diseases, offering hope for millions.', country: 'USA', flag: '🇺🇸', theme: 'Genetics & Genomics' },
+        ];
+        
+        const goButton = document.getElementById('goButton');
+        const stopButton = document.getElementById('stopButton');
+        const resetButton = document.getElementById('resetButton');
+        const timelineButton = document.getElementById('timelineButton');
+        const discoveriesButton = document.getElementById('discoveriesButton');
+        const exploreButton = document.getElementById('exploreButton');
+        const yearDisplay = document.getElementById('yearDisplay');
+        const timeMachine = document.querySelector('.time-machine');
+        const postcardsContainer = document.getElementById('postcardsContainer');
+        const noPostcards = document.getElementById('noPostcards');
+        const levelDisplay = document.getElementById('levelDisplay');
+        
+        const modal = document.getElementById('modal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalEvent = document.getElementById('modalEvent');
+        const modalWho = document.getElementById('modalWho');
+        const modalWhen = document.getElementById('modalWhen');
+        const modalWhere = document.getElementById('modalWhere');
+        const modalTheme = document.getElementById('modalTheme');
+        const closeModalButton = document.getElementById('closeModal');
+        const moreDetailsBtn = document.getElementById('moreDetailsBtn');
+        const additionalDetailsDiv = document.getElementById('additionalDetails');
+        
+        const confirmModal = document.getElementById('confirmModal');
+        const confirmResetButton = document.getElementById('confirmResetButton');
+        const cancelResetButton = document.getElementById('cancelResetButton');
+
+        const timelineModal = document.getElementById('timelineModal');
+        const closeTimelineButton = document.getElementById('closeTimeline');
+        const timelineContainer = document.getElementById('timelineContainer');
+        
+        const discoveriesModal = document.getElementById('discoveriesModal');
+        const totalDiscoveries = document.getElementById('totalDiscoveries');
+        const themeCounters = document.getElementById('themeCounters');
+        const closeDiscoveriesButton = document.getElementById('closeDiscoveries');
+
+        let visitedEvents = new Set();
+        let isAnimating = false;
+        let animationInterval;
+        let selectedEvent = null;
+
+        const levels = {
+            'Level One': { min: 0, max: 10 },
+            'Level Two': { min: 11, max: 25 },
+            'Level Three': { min: 26, max: 40 },
+            'Level Four': { min: 41, max: 50 },
+        };
+
+        function getLevelName(count) {
+            if (count >= levels['Level Four'].min) return 'Level Four';
+            if (count >= levels['Level Three'].min) return 'Level Three';
+            if (count >= levels['Level Two'].min) return 'Level Two';
+            return 'Level One';
+        }
+
+        function updateDiscoveriesInfo() {
+            const count = visitedEvents.size;
+            levelDisplay.textContent = `Level: ${getLevelName(count)}`;
+        }
+
+        function savePostcards() {
+            localStorage.setItem('biologicalTimeMachineDiscoveries', JSON.stringify([...visitedEvents]));
+        }
+
+        function loadPostcards() {
+            const savedPostcards = localStorage.getItem('biologicalTimeMachineDiscoveries');
+            if (savedPostcards) {
+                const postcardIndexes = JSON.parse(savedPostcards);
+                visitedEvents = new Set(postcardIndexes);
+                
+                if (postcardIndexes.length > 0) {
+                    const noPostcardsElement = document.getElementById('noPostcards');
+                    if (noPostcardsElement) {
+                        noPostcardsElement.remove();
+                    }
+                    timelineButton.classList.remove('hidden');
+                    renderPostcards([...visitedEvents].map(index => events[index]));
+                }
+            }
+            updateDiscoveriesInfo();
+        }
+
+        function setThemeColor(themeName) {
+            const body = document.body;
+            for (const key in themes) {
+                body.classList.remove(themes[key].color);
+            }
+            if (themes[themeName]) {
+                body.classList.add(themes[themeName].color);
+            } else {
+                body.classList.add('bg-gray-900');
+            }
+        }
+
+        function renderPostcards(postcardEvents) {
+            postcardsContainer.innerHTML = '';
+            if (postcardEvents.length === 0) {
+                const noPostcardsParagraph = document.createElement('p');
+                noPostcardsParagraph.id = 'noPostcards';
+                noPostcardsParagraph.classList.add('text-gray-400', 'italic');
+                noPostcardsParagraph.textContent = 'No journeys yet. Press \'GO\' to collect your first discovery!';
+                postcardsContainer.appendChild(noPostcardsParagraph);
+                timelineButton.classList.add('hidden');
+                return;
+            }
+
+            postcardEvents.forEach(event => {
+                const postcard = document.createElement('div');
+                postcard.classList.add('p-3', 'bg-gray-700', 'rounded-xl', 'shadow-md', 'cursor-pointer', 'hover:bg-gray-600', 'transition', 'duration-200', 'text-gray-200', 'relative');
+                postcard.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <p class="font-bold text-gray-100">${event.title}</p>
+                        <div class="w-3 h-3 rounded-full ${themes[event.theme]?.color || 'bg-gray-500'}"></div>
+                    </div>
+                    <p class="text-sm text-gray-300">${event.year} ${event.flag}</p>
+                `;
+                postcard.onclick = () => showModal(event);
+                postcardsContainer.appendChild(postcard);
+            });
+            updateDiscoveriesInfo();
+        }
+
+        function showModal(event) {
+            modalTitle.textContent = event.title;
+            modalEvent.textContent = event.description;
+            modalWho.textContent = `Who: ${event.who}`;
+            modalWhen.textContent = `When: ${event.year}`;
+            modalWhere.textContent = `Where: ${event.country} ${event.flag}`;
+            modalTheme.textContent = `Theme: ${themes[event.theme]?.name || 'Unknown'}`;
+            modalTheme.classList.add(themes[event.theme]?.color || 'bg-gray-500', 'inline-block', 'px-2', 'py-1', 'rounded-full');
+            
+            additionalDetailsDiv.textContent = event.additionalDetails;
+            additionalDetailsDiv.classList.add('hidden');
+            moreDetailsBtn.textContent = 'See More Details';
+            
+            modal.classList.remove('hidden');
+        }
+        
+        function hideModal(modalElement) {
+            modalElement.classList.add('hidden');
+            if (modalElement === modal) {
+                modalTheme.classList.remove(...Object.values(themes).map(t => t.color), 'inline-block', 'px-2', 'py-1', 'rounded-full');
+            }
+        }
+        
+        function renderTimeline() {
+            const collectedEvents = [...visitedEvents].map(index => events[index]).sort((a, b) => a.year - b.year);
+            timelineContainer.innerHTML = '';
+
+            if (collectedEvents.length === 0) {
+                timelineContainer.innerHTML = `<p class="text-center text-gray-400 italic">No events to display on the timeline.</p>`;
+                return;
+            }
+
+            collectedEvents.forEach((event, index) => {
+                const item = document.createElement('div');
+                item.classList.add('timeline-item', index % 2 === 0 ? 'left' : 'right');
+                item.innerHTML = `
+                    <div class="timeline-content ${themes[event.theme]?.color || 'bg-gray-700'}">
+                        <h4 class="text-xl font-bold mb-1">${event.year} ${event.flag}</h4>
+                        <h5 class="font-semibold text-lg text-white">${event.title}</h5>
+                        <p class="text-sm text-gray-300">by ${event.who}</p>
+                    </div>
+                `;
+                timelineContainer.appendChild(item);
+            });
+            timelineModal.classList.remove('hidden');
+        }
+
+        function showDiscoveriesModal() {
+            const count = visitedEvents.size;
+            totalDiscoveries.textContent = `Total Discoveries: ${count} / ${events.length}`;
+
+            themeCounters.innerHTML = '';
+            const themeCounts = {};
+            for (const key in themes) {
+                themeCounts[key] = 0;
+            }
+
+            [...visitedEvents].forEach(index => {
+                const theme = events[index].theme;
+                if (theme in themeCounts) {
+                    themeCounts[theme]++;
+                }
+            });
+
+            for (const themeName in themeCounts) {
+                const themeCountDiv = document.createElement('div');
+                themeCountDiv.classList.add('flex', 'justify-between', 'items-center', 'py-1', 'px-2', 'rounded');
+                themeCountDiv.innerHTML = `
+                    <span class="font-bold">${themeName}</span>
+                    <span class="text-white bg-gray-600 px-3 py-1 rounded-full text-sm">${themeCounts[themeName]}</span>
+                `;
+                themeCounters.appendChild(themeCountDiv);
+            }
+            
+            discoveriesModal.classList.remove('hidden');
+        }
+
+        goButton.addEventListener('click', () => {
+            if (isAnimating || visitedEvents.size >= events.length) return;
+            isAnimating = true;
+
+            setThemeColor('Default');
+
+            timeMachine.classList.add('shake');
+            goButton.disabled = true;
+            stopButton.disabled = false;
+            exploreButton.classList.add('hidden');
+            selectedEvent = null;
+
+            animationInterval = setInterval(() => {
+                yearDisplay.textContent = Math.floor(Math.random() * (2025 - (-400) + 1)) + (-400);
+            }, 50);
+        });
+
+        stopButton.addEventListener('click', () => {
+            clearInterval(animationInterval);
+            timeMachine.classList.remove('shake');
+            
+            let randomIndex;
+            do {
+                randomIndex = Math.floor(Math.random() * events.length);
+            } while (visitedEvents.has(randomIndex) && visitedEvents.size < events.length);
+
+            if (visitedEvents.size < events.length) {
+                visitedEvents.add(randomIndex);
+                selectedEvent = events[randomIndex];
+                yearDisplay.textContent = selectedEvent.year;
+                
+                setThemeColor(selectedEvent.theme);
+                
+                renderPostcards([...visitedEvents].map(index => events[index]));
+                savePostcards();
+                exploreButton.classList.remove('hidden');
+                timelineButton.classList.remove('hidden');
+            } else {
+                yearDisplay.textContent = "All collected!";
+                setTimeout(() => yearDisplay.textContent = "2025", 2000);
+                setThemeColor('Default');
+            }
+
+            goButton.disabled = false;
+            stopButton.disabled = true;
+            isAnimating = false;
+        });
+        
+        exploreButton.addEventListener('click', () => {
+            if (selectedEvent) {
+                showModal(selectedEvent);
+            }
+        });
+
+        timelineButton.addEventListener('click', () => {
+            renderTimeline();
+        });
+
+        discoveriesButton.addEventListener('click', () => {
+            showDiscoveriesModal();
+        });
+
+        resetButton.addEventListener('click', () => {
+            confirmModal.classList.remove('hidden');
+        });
+
+        confirmResetButton.addEventListener('click', () => {
+            visitedEvents.clear();
+            yearDisplay.textContent = "2025";
+            localStorage.removeItem('biologicalTimeMachineDiscoveries');
+            renderPostcards([]);
+            hideModal(confirmModal);
+            exploreButton.classList.add('hidden');
+            setThemeColor('Default');
+        });
+        
+        cancelResetButton.addEventListener('click', () => {
+            hideModal(confirmModal);
+        });
+
+        moreDetailsBtn.addEventListener('click', () => {
+            if (additionalDetailsDiv.classList.contains('hidden')) {
+                additionalDetailsDiv.classList.remove('hidden');
+                moreDetailsBtn.textContent = 'Hide Details';
+            } else {
+                additionalDetailsDiv.classList.add('hidden');
+                moreDetailsBtn.textContent = 'See More Details';
+            }
+        });
+
+        closeModalButton.addEventListener('click', () => {
+            hideModal(modal);
+        });
+
+        closeTimelineButton.addEventListener('click', () => {
+            hideModal(timelineModal);
+        });
+
+        closeDiscoveriesButton.addEventListener('click', () => {
+            hideModal(discoveriesModal);
+        });
+
+        modal.addEventListener('click', (e) => {
+            if (e.target.id === 'modal') {
+                hideModal(modal);
+            }
+        });
+        
+        confirmModal.addEventListener('click', (e) => {
+            if (e.target.id === 'confirmModal') {
+                hideModal(confirmModal);
+            }
+        });
+        
+        timelineModal.addEventListener('click', (e) => {
+            if (e.target.id === 'timelineModal') {
+                hideModal(timelineModal);
+            }
+        });
+
+        discoveriesModal.addEventListener('click', (e) => {
+            if (e.target.id === 'discoveriesModal') {
+                hideModal(discoveriesModal);
+            }
+        });
+
+        window.onload = loadPostcards;
+    </script>
+
+</body>
+</html>
